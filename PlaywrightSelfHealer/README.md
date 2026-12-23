@@ -3,7 +3,7 @@
 ![CI](https://github.com/suryakulshreshtha/ForkablePlaywrightSelfHealer/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-125%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-255-brightgreen)
 
 **Self-healing Playwright tests in Python.** Write tests in plain English, run
 them against real browsers, and let the suite repair the locators your app
@@ -70,7 +70,7 @@ it is simply correct.
 ## Install
 
 ```bash
-pip install -e ".[dev,visual]"
+pip install -c requirements-dev.txt -e ".[dev,visual]"
 python -m playwright install chromium     # once, needs network
 forkable doctor
 ```

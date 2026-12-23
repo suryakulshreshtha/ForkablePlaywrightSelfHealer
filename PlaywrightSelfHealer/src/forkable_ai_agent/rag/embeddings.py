@@ -13,10 +13,13 @@ one available and always degrades quietly.
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
 import re
 from collections.abc import Iterable, Sequence
 from typing import Protocol
+
+log = logging.getLogger(__name__)
 
 _TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
@@ -107,7 +110,7 @@ def build_embedder(settings, llm=None):
             if probe and probe[0]:
                 return OllamaEmbedder(llm, dim_hint=len(probe[0]))
         except Exception:
-            pass
+            log.debug("Ollama embedding probe failed", exc_info=True)
     if preference == "ollama":
         # Explicitly requested but unusable: say so by falling back loudly.
         return HashingEmbedder(dim=settings.rag.embed_dim)

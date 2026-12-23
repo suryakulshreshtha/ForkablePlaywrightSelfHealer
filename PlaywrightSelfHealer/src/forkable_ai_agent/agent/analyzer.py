@@ -9,10 +9,13 @@ useful, just terser.
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any
 
 from ..schema import Diagnosis, RunResult, StepResult
+
+log = logging.getLogger(__name__)
 
 ANALYZE_SYSTEM = (
     "You are a senior SDET triaging a failed Playwright test. Use the retrieved "
@@ -98,8 +101,8 @@ class FailureAnalyzer:
                 hits = self.knowledge.search(f"{category} {error_text[:200]}", top_k=3)
                 citations = [h.citation for h in hits]
                 retrieved = self.knowledge.context_block(hits, max_chars=2000)
-            except Exception:
-                pass
+            except Exception as exc:
+                log.warning("knowledge search failed, diagnosing without notes: %s", exc)
 
         summary = f"{category.replace('_', ' ')}: {error_text.strip()[:240]}"
         confidence = 0.55 if category != "unknown" else 0.25
@@ -121,8 +124,8 @@ class FailureAnalyzer:
                     fix = parsed.get("fix") or fix
                     confidence = parsed.get("confidence", confidence)
                     source = "llm"
-            except Exception:
-                pass
+            except Exception as exc:
+                log.warning("LLM analysis failed, keeping the rule-based diagnosis: %s", exc)
 
         return Diagnosis(
             category=category,

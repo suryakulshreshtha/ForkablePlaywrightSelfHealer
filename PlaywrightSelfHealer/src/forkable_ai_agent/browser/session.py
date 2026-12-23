@@ -8,11 +8,14 @@ bundle arrives separately.
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 import uuid
 from pathlib import Path
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 #: Most entries kept per diagnostics bucket; a runaway page cannot fill memory.
 DIAGNOSTICS_CAP = 50
@@ -161,7 +164,7 @@ class BrowserSession:
                 try:
                     handler(*args)
                 except Exception:
-                    pass
+                    log.debug("a diagnostics handler failed", exc_info=True)
             return wrapper
 
         page.on("console", safe(
@@ -213,8 +216,8 @@ class BrowserSession:
                 self.trace_path = str(target)
             else:
                 self._context.tracing.stop()
-        except Exception:
-            pass
+        except Exception as exc:
+            log.warning("could not stop the Playwright trace: %s", exc)
 
     def stop(self) -> None:
         self._finish_trace()
@@ -223,12 +226,12 @@ class BrowserSession:
                 if closer is not None:
                     closer.close()
             except Exception:
-                pass
+                log.debug("closing %r failed", closer, exc_info=True)
         try:
             if self._pw is not None:
                 self._pw.stop()
         except Exception:
-            pass
+            log.debug("stopping Playwright failed", exc_info=True)
         self._pw = self._browser = self._context = self.page = None
 
     def __enter__(self) -> BrowserSession:

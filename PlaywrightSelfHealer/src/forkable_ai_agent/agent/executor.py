@@ -37,7 +37,7 @@ def _poll(check: Callable[[], bool], timeout_ms: int, interval_ms: int = 100) ->
         try:
             if check():
                 return True
-        except Exception:
+        except Exception:  # a check that raises means "not yet": keep polling
             pass
         if time.time() >= deadline:
             return False

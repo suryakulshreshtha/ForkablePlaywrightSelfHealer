@@ -22,12 +22,13 @@ planning more flexible and diagnoses more readable, but nothing here requires it
 - **Highlight:** the same spec passes before and after a UI refactor that deletes every `data-testid` and renames every id — the agent re-binds and remembers
 - **Offline:** the socket layer is patched so non-loopback traffic and DNS both raise before a packet leaves the process
 - **API + UI in one plan:** API steps run through the browser's cookie jar, so a UI login authenticates the API call that follows
-- **Verified:** 125 tests, including real Chromium runs; two fake servers (a mini headless browser and an Ollama stand-in) keep coverage honest with no network and no GPU
+- **Verified:** 255 tests: 240 run offline with no browser, and 15 drive a real Chromium; two fake servers (a mini headless browser and an Ollama stand-in) keep coverage honest with no network and no GPU
 - **Not an autonomous agent:** no goal decomposition, no replanning loop. It executes a plan and adapts its locators — see the README for the honest breakdown
 
 ```bash
 cd PlaywrightSelfHealer
-pip install -e ".[dev,visual]"
+# -c applies the exact versions CI tests with
+pip install -c requirements-dev.txt -e ".[dev,visual]"
 python -m playwright install chromium
 forkable doctor
 forkable demo
